@@ -101,7 +101,7 @@ impl CliState {
         if !matches!(driver, "local" | "containerd" | "remote") {
             bail!("Unsupported builder driver '{driver}' (expected local, containerd, or remote)");
         }
-        if driver == "remote" && endpoint.as_deref().map_or(true, str::is_empty) {
+        if driver == "remote" && endpoint.as_deref().is_none_or(str::is_empty) {
             bail!("The remote builder driver requires --endpoint");
         }
         if driver == "local" && endpoint.is_some() {

@@ -885,17 +885,17 @@ fn cache_artifact_files(cache_dir: &Path) -> Result<Vec<PathBuf>> {
         let entry = entry?;
         let path = entry.path();
         let name = entry.file_name();
-        if name == "index.json"
-            || path.extension().and_then(|extension| extension.to_str()) == Some("bin")
+        if (name == "index.json"
+            || path.extension().and_then(|extension| extension.to_str()) == Some("bin"))
+            && entry.file_type()?.is_file()
         {
-            if entry.file_type()?.is_file() {
-                files.push(path);
-            }
+            files.push(path);
         }
     }
     Ok(files)
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn run_build(
     context_dir: PathBuf,
     dockerfile_path: String,
