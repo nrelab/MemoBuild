@@ -1,5 +1,8 @@
 # Performance Benchmarks Documentation for MemoBuild
 
+> **MemoBuild vs Docker BuildKit**: see [BENCHMARKS_BUILDKIT.md](./BENCHMARKS_BUILDKIT.md)
+> for the harness (`scripts/bench/buildkit/`) and measured results.
+
 This document provides comprehensive performance benchmarks for the MemoBuild project.
 
 ## 1. Benchmark Methodology and Test Scenarios

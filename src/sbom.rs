@@ -248,8 +248,38 @@ impl SbomGenerator {
     }
 
     fn compute_file_hash(&self, path: &Path) -> Result<String> {
-        let bytes = fs::read(path)?;
+        let bytes = if path.is_dir() {
+            self.hash_directory(path)?
+        } else {
+            fs::read(path)?
+        };
         Ok(format!("sha256:{}", self.compute_hash(&bytes)?))
+    }
+
+    /// Deterministically hash a directory tree: SHA-256 over the sorted list
+    /// of `relative_path + NUL + file_sha256` entries.
+    fn hash_directory(&self, root: &Path) -> Result<Vec<u8>> {
+        let mut entries = Vec::new();
+        let mut stack = vec![root.to_path_buf()];
+        while let Some(dir) = stack.pop() {
+            for entry in fs::read_dir(&dir)? {
+                let entry = entry?;
+                let path = entry.path();
+                if path.is_dir() {
+                    stack.push(path);
+                } else if path.is_file() {
+                    let rel = path
+                        .strip_prefix(root)
+                        .unwrap_or(&path)
+                        .to_string_lossy()
+                        .replace('\\', "/");
+                    let file_hash = self.compute_file_hash(&path)?;
+                    entries.push(format!("{}\u{0}{}", rel, &file_hash[7..]));
+                }
+            }
+        }
+        entries.sort();
+        Ok(entries.join("\n").into_bytes())
     }
 
     fn compute_hash(&self, bytes: &[u8]) -> Result<String> {
