@@ -1,0 +1,14 @@
+.git
+.github
+target
+**/target
+node_modules
+**/node_modules
+.memobuild-output
+.memobuild-cache
+.memobuild-server
+.work
+scripts/bench/buildkit/.work
+scripts/bench/buildkit/results
+output.txt
+*.log
