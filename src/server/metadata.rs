@@ -92,7 +92,7 @@ impl MetadataStore {
              ON CONFLICT(hash) DO UPDATE SET
                 last_used = ?4,
                 hit_count = hit_count + 1",
-            params![hash, path, size, now],
+            params![hash, path, size as i64, now],
         )?;
         Ok(())
     }
@@ -113,7 +113,7 @@ impl MetadataStore {
              ON CONFLICT(hash) DO UPDATE SET
                 last_used = ?3,
                 hit_count = hit_count + 1",
-            params![hash, size, now],
+            params![hash, size as i64, now],
         )?;
 
         // Remove old mappings
@@ -147,7 +147,7 @@ impl MetadataStore {
              VALUES (?1, ?2, ?3, ?4, ?4)
              ON CONFLICT(layer_hash) DO UPDATE SET
                 last_used = ?4",
-            params![hash, path, size, now],
+            params![hash, path, size as i64, now],
         )?;
         Ok(())
     }
@@ -213,7 +213,7 @@ impl MetadataStore {
             Ok(Some(CacheEntry {
                 hash: row.get(0)?,
                 artifact_path: row.get(1)?,
-                size: row.get(2)?,
+                size: row.get::<_, i64>(2)? as u64,
                 created_at: row.get(3)?,
                 last_used: row.get(4)?,
                 hit_count: row.get(5)?,
@@ -340,7 +340,7 @@ impl MetadataStore {
 
         conn.execute(
             "INSERT INTO build_analytics (dirty_nodes, cached_nodes, duration_ms) VALUES (?1, ?2, ?3)",
-            params![dirty, cached, duration_ms],
+            params![dirty, cached, duration_ms as i64],
         )?;
 
         Ok(())
@@ -359,7 +359,7 @@ impl MetadataStore {
                 timestamp: row.get(1)?,
                 dirty_nodes: row.get(2)?,
                 cached_nodes: row.get(3)?,
-                duration_ms: row.get(4)?,
+                duration_ms: row.get::<_, i64>(4)? as u64,
             })
         })?;
 
